@@ -1,5 +1,5 @@
 import { ImageResponse } from "next/og";
-import { baseURL, person } from "@/resources";
+import { baseURL, person, home } from "@/resources";
 
 export const runtime = "nodejs";
 
@@ -63,12 +63,12 @@ export async function GET(request: Request) {
           }}
         >
           <img
-            src={baseURL + person.avatar}
+            src={baseURL + home.image}
             style={{
-              width: "12rem",
-              height: "12rem",
+              width: "24rem",
+              height: "14rem",
               objectFit: "cover",
-              borderRadius: "100%",
+              borderRadius: "8px",
             }}
           />
           <div

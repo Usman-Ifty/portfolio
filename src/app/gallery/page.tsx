@@ -1,6 +1,6 @@
 import { Flex, Meta, Schema } from "@once-ui-system/core";
 import GalleryView from "@/components/gallery/GalleryView";
-import { baseURL, gallery, person } from "@/resources";
+import { baseURL, gallery, person, home } from "@/resources";
 
 export async function generateMetadata() {
   return Meta.generate({
@@ -25,7 +25,7 @@ export default function Gallery() {
         author={{
           name: person.name,
           url: `${baseURL}${gallery.path}`,
-          image: `${baseURL}${person.avatar}`,
+          image: `${baseURL}${home.image}`,
         }}
       />
       <GalleryView />

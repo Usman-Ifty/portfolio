@@ -14,7 +14,7 @@ import {
   Media,
   Line,
 } from "@once-ui-system/core";
-import { baseURL, about, blog, person } from "@/resources";
+import { baseURL, about, blog, person, home } from "@/resources";
 import { formatDate } from "@/utils/formatDate";
 import { getPosts } from "@/utils/utils";
 import { Metadata } from "next";
@@ -90,7 +90,7 @@ export default async function Blog({ params }: { params: Promise<{ slug: string 
             author={{
               name: person.name,
               url: `${baseURL}${about.path}`,
-              image: `${baseURL}${person.avatar}`,
+              image: `${baseURL}${home.image}`,
             }}
           />
           <Column maxWidth="s" gap="16" horizontal="center" align="center">

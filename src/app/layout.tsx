@@ -45,6 +45,7 @@ export default async function RootLayout({
       )}
     >
       <head>
+        <link rel="icon" href={home.image} />
         <script
           id="theme-init"
           dangerouslySetInnerHTML={{
