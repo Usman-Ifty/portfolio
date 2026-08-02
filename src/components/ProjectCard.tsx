@@ -19,6 +19,7 @@ interface ProjectCardProps {
   description: string;
   avatars: { src: string }[];
   link: string;
+  githubLink?: string;
 }
 
 export const ProjectCard: React.FC<ProjectCardProps> = ({
@@ -29,6 +30,7 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
   description,
   avatars,
   link,
+  githubLink,
 }) => {
   return (
     <Column fillWidth gap="m">
@@ -77,6 +79,24 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
                   suffixIcon="arrowUpRightFromSquare"
                   style={{ margin: "0", width: "fit-content" }}
                   href={link}
+                >
+                  <Text variant="body-default-s">Live demo</Text>
+                </SmartLink>
+              )}
+              {githubLink && (
+                <SmartLink
+                  suffixIcon="github"
+                  style={{ margin: "0", width: "fit-content" }}
+                  href={githubLink}
+                >
+                  <Text variant="body-default-s">GitHub</Text>
+                </SmartLink>
+              )}
+              {!link && !githubLink && (
+                <SmartLink
+                  suffixIcon="arrowUpRightFromSquare"
+                  style={{ margin: "0", width: "fit-content" }}
+                  href={href}
                 >
                   <Text variant="body-default-s">View project</Text>
                 </SmartLink>

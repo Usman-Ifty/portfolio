@@ -1,5 +1,4 @@
 import {
-  Avatar,
   Button,
   Column,
   Heading,
@@ -11,6 +10,7 @@ import {
   Meta,
   Schema,
   Row,
+  SmartLink,
 } from "@once-ui-system/core";
 import { baseURL, about, person, social } from "@/resources";
 import TableOfContents from "@/components/about/TableOfContents";
@@ -49,6 +49,11 @@ export default function About() {
       display: about.technical.display,
       items: about.technical.skills.map((skill) => skill.title),
     },
+    {
+      title: about.projects.title,
+      display: about.projects.display,
+      items: about.projects.items.map((project) => project.title),
+    },
   ];
   return (
     <Column maxWidth="m">
@@ -86,22 +91,44 @@ export default function About() {
             position="sticky"
             s={{ position: "relative", style: { top: "auto" } }}
             xs={{ style: { top: "auto" } }}
-            minWidth="160"
             paddingX="l"
             paddingBottom="xl"
             gap="m"
             flex={3}
             horizontal="center"
+            style={{ minWidth: "260px" }}
           >
-            <Avatar src={person.avatar} size="xl" />
+            <img
+              src={person.avatar}
+              alt={person.name}
+              loading="eager"
+              decoding="async"
+              style={{ maxWidth: "320px", width: "100%", aspectRatio: "1 / 1", height: "auto", objectFit: "cover", borderRadius: "50%", display: "block" }}
+            />
             <Row gap="8" vertical="center">
               <Icon onBackground="accent-weak" name="globe" />
-              {person.location}
+              {person.displayLocation ?? person.location}
             </Row>
+            {person.phone && (
+              <>
+                <Row gap="8" vertical="center">
+                  <Icon onBackground="accent-weak" name="phone" />
+                  <SmartLink href={`tel:${person.phone.replace(/[\s-]/g, "")}`}>{person.phone}</SmartLink>
+                </Row>
+                <Row gap="8" vertical="center">
+                  <Icon onBackground="accent-weak" name="email" />
+                  <SmartLink href="mailto:muawan125@gmail.com">muawan125@gmail.com</SmartLink>
+                </Row>
+                <Row gap="8" vertical="center">
+                  <Icon onBackground="accent-weak" name="email" />
+                  <SmartLink href="mailto:usmanawan.dev@gmail.com">usmanawan.dev@gmail.com</SmartLink>
+                </Row>
+              </>
+            )}
             {person.languages && person.languages.length > 0 && (
               <Row wrap gap="8">
-                {person.languages.map((language, index) => (
-                  <Tag key={index} size="l">
+                {person.languages.map((language) => (
+                  <Tag key={language} size="l">
                     {language}
                   </Tag>
                 ))}
@@ -166,7 +193,7 @@ export default function About() {
                 {social
                       .filter((item) => item.essential)
                       .map(
-                  (item) =>
+                   (item) =>
                     item.link && (
                       <React.Fragment key={item.name}>
                         <Row s={{ hide: true }}>
@@ -238,7 +265,7 @@ export default function About() {
                       <Row fillWidth paddingTop="m" paddingLeft="40" gap="12" wrap>
                         {experience.images.map((image, index) => (
                           <Row
-                            key={index}
+                            key={`${image.src}-${index}`}
                             border="neutral-medium"
                             radius="m"
                             minWidth={image.width}
@@ -277,6 +304,27 @@ export default function About() {
                     </Text>
                   </Column>
                 ))}
+                {about.studies.images && about.studies.images.length > 0 && (
+                  <Row fillWidth gap="12" wrap paddingTop="m">
+                    {about.studies.images.map((image, index) => (
+                      <Row
+                        key={`${image.src}-${index}`}
+                        border="neutral-medium"
+                        radius="m"
+                        style={{ overflow: "hidden", maxWidth: "100%", minWidth: "280px" }}
+                        flex={1}
+                      >
+                        <Media
+                          enlarge
+                          radius="m"
+                          sizes="(max-width: 768px) 100vw, 50vw"
+                          alt={image.alt}
+                          src={image.src}
+                        />
+                      </Row>
+                    ))}
+                  </Row>
+                )}
               </Column>
             </>
           )}
@@ -291,9 +339,9 @@ export default function About() {
               >
                 {about.technical.title}
               </Heading>
-              <Column fillWidth gap="l">
-                {about.technical.skills.map((skill, index) => (
-                  <Column key={`${skill}-${index}`} fillWidth gap="4">
+              <Column fillWidth gap="l" marginBottom="40">
+                {about.technical.skills.map((skill) => (
+                  <Column key={skill.title} fillWidth gap="4">
                     <Text id={skill.title} variant="heading-strong-l">
                       {skill.title}
                     </Text>
@@ -309,30 +357,86 @@ export default function About() {
                         ))}
                       </Row>
                     )}
-                    {skill.images && skill.images.length > 0 && (
-                      <Row fillWidth paddingTop="m" gap="12" wrap>
-                        {skill.images.map((image, index) => (
-                          <Row
-                            key={index}
-                            border="neutral-medium"
-                            radius="m"
-                            minWidth={image.width}
-                            height={image.height}
-                          >
-                            <Media
-                              enlarge
-                              radius="m"
-                              sizes={image.width.toString()}
-                              alt={image.alt}
-                              src={image.src}
+                  </Column>
+                ))}
+              </Column>
+            </>
+          )}
+
+          {about.projects.display && (
+            <>
+              <Heading
+                as="h2"
+                id={about.projects.title}
+                variant="display-strong-s"
+                marginBottom="40"
+              >
+                {about.projects.title}
+              </Heading>
+              <Row fillWidth gap="m" wrap>
+                {about.projects.items.map((project, index) => (
+                  <Column
+                    key={`${project.title}-${index}`}
+                    fillWidth
+                    gap="m"
+                    padding="m"
+                    radius="l"
+                    background="neutral-alpha-weak"
+                    border="neutral-alpha-weak"
+                    flex={1}
+                    style={{ minWidth: 'min(100%, 300px)' }}
+                  >
+                    <Column gap="8">
+                      <Row vertical="center" horizontal="between">
+                        <Text id={project.title} variant="heading-strong-m">
+                          {project.title}
+                        </Text>
+                        <Row gap="4">
+                          {project.link && (
+                            <IconButton
+                              icon="link"
+                              href={project.link}
+                              variant="ghost"
+                              size="s"
+                              tooltip="Live demo"
                             />
-                          </Row>
+                          )}
+                          {project.githubLink && (
+                            <IconButton
+                              icon="github"
+                              href={project.githubLink}
+                              variant="ghost"
+                              size="s"
+                              tooltip="GitHub"
+                            />
+                          )}
+                        </Row>
+                      </Row>
+                      <Text variant="body-default-s" onBackground="neutral-weak">
+                        {project.description}
+                      </Text>
+                    </Column>
+                    {project.tags && project.tags.length > 0 && (
+                      <Row wrap gap="4">
+                        {project.tags.map((tag, tagIndex) => (
+                          <Tag key={`${project.title}-${tagIndex}`} size="s">
+                            {tag}
+                          </Tag>
                         ))}
+                      </Row>
+                    )}
+                    {project.images && project.images.length > 0 && (
+                      <Row fillWidth radius="m" border="neutral-medium" style={{ overflow: 'hidden' }}>
+                        <Media
+                          src={project.images[0].src}
+                          alt={project.images[0].alt}
+                          enlarge
+                        />
                       </Row>
                     )}
                   </Column>
                 ))}
-              </Column>
+              </Row>
             </>
           )}
         </Column>

@@ -1,5 +1,5 @@
-import { IconName } from "@/resources/icons";
-import { zones } from "tzdata";
+import type { IconName } from "@/resources/icons";
+import type { zones } from "tzdata";
 
 /**
  * IANA time zone string (e.g., 'Asia/Calcutta', 'Europe/Vienna').
@@ -23,8 +23,12 @@ export type Person = {
   avatar: string;
   /** Email address */
   email: string;
-  /** IANA time zone location */
+  /** IANA time zone for clock display in header */
   location: IANATimeZone;
+  /** Human-readable location shown on the about page */
+  displayLocation?: string;
+  /** Phone number */
+  phone?: string;
   /** Languages spoken */
   languages?: string[];
 };
@@ -178,6 +182,13 @@ export interface About extends BasePageConfig {
       /** Description of studies */
       description: React.ReactNode;
     }>;
+    /** Certificate images to display below the study entries */
+    images?: Array<{
+      src: string;
+      alt: string;
+      width: number;
+      height: number;
+    }>;
   };
   /** Technical skills section */
   technical: {
@@ -207,6 +218,33 @@ export interface About extends BasePageConfig {
         /** Image height ratio */
         height: number;
       }>;
+    }>;
+  };
+  /** Projects section */
+  projects: {
+    /** Whether to display projects section */
+    display: boolean;
+    /** Title for the projects section */
+    title: string;
+    /** List of projects */
+    items: Array<{
+      /** Project title */
+      title: string;
+      /** Project description */
+      description: string;
+      /** Project image source */
+      images?: Array<{
+        src: string;
+        alt: string;
+        width: number;
+        height: number;
+      }>;
+      /** Live demo URL */
+      link?: string;
+      /** GitHub repository URL */
+      githubLink?: string;
+      /** Tags for project */
+      tags?: string[];
     }>;
   };
 }
