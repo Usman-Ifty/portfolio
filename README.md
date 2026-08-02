@@ -1,91 +1,105 @@
-# Magic Portfolio
+﻿# Usman Awan Portfolio
 
-Magic Portfolio is a simple, clean, beginner-friendly portfolio template. It supports an MDX-based content system for projects and blog posts, an about / CV page and a gallery.
+This repository contains the personal portfolio website for **Usman Awan**. The portfolio is built with **Next.js 16**, **React 19**, and **Once UI Core**, and includes a custom About page, Work projects, Blog posts, Gallery, certificates, and downloadable CVs.
 
-View the demo [here](https://demo.magic-portfolio.com).
+## Repository details
+- GitHub repository: `https://github.com/Usman-Ifty/portfolio`
+- Branch: `main`
+- Project name: `usman-awan-portfolio`
 
-![Magic Portfolio](public/images/og/home.jpg)
+## What this portfolio includes
+- Personal profile page with a professional photo, contact emails, and career summary
+- Downloadable CVs for Web Engineer and AI Engineer
+- Live project links in the Work section with MDX-based case studies
+- Blog section supporting MDX content
+- Gallery section for certificate images, project screenshots, and achievements
+- Netlify-ready deployment configuration using `netlify.toml`
+- Next.js API routes for RSS, OG image generation, authentication, and proxy endpoints
 
-## Getting started
+## Local development
+### Requirements
+- Node.js v18.17 or newer
+- npm v10 or newer
+- Git installed
 
-**1. Clone the repository**
-```
-git clone https://github.com/once-ui-system/magic-portfolio.git
-```
-
-**2. Install dependencies**
-```
+### Install dependencies
+```bash
 npm install
 ```
 
-**3. Run dev server**
-```
+### Run the development server
+```bash
 npm run dev
 ```
 
-**4. Edit config**
-```
-src/resources/once-ui.config.js
-```
+Visit the local site at:
 
-**5. Edit content**
-```
-src/resources/content.js
+```text
+http://localhost:3000
 ```
 
-**6. Create blog posts / projects**
+## Production build
+### Build the site
+```bash
+npm run build
 ```
-Add a new .mdx file to src/app/blog/posts or src/app/work/projects
+
+### Run production locally
+```bash
+npm run start
 ```
 
-Magic Portfolio was built with [Once UI](https://once-ui.com) for [Next.js](https://nextjs.org). It requires Node.js v18.17+.
+## Netlify deployment
+This project is configured for Netlify with the official Next.js plugin.
 
-## Documentation
+### Netlify settings
+`netlify.toml` includes:
 
-Docs available at: [docs.once-ui.com](https://docs.once-ui.com/docs/magic-portfolio/quick-start)
+```toml
+[build]
+  command = "npm run build"
+  publish = ".next"
 
-## Features
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
+```
 
-### Once UI
-- All tokens, components & features of [Once UI](https://once-ui.com)
+### Deploy using GitHub
+1. Connect Netlify to the GitHub repository: `Usman-Ifty/portfolio`
+2. Set the build command to:
+   ```bash
+   npm run build
+   ```
+3. Set the publish directory to:
+   ```text
+   .next
+   ```
+4. Push changes to `main` to trigger a deploy.
 
-### SEO
-- Automatic open-graph and X image generation with next/og
-- Automatic schema and metadata generation based on the content file
+If the repository is already connected to a Netlify site, pushing to `main` will trigger a new deployment automatically.
 
-### Design
-- Responsive layout optimized for all screen sizes
-- Timeless design without heavy animations and motion
-- Endless customization options through [data attributes](https://once-ui.com/docs/theming)
+## Project structure
+- `src/app/` — application pages and routes for About, Blog, Work, Gallery, and API endpoints
+- `src/components/` — reusable UI components
+- `src/resources/content.tsx` — portfolio content configuration
+- `src/resources/once-ui.config.ts` — metadata and social profile configuration
+- `public/` — static assets, images, PDFs, and portfolio media
+- `netlify.toml` — Netlify deployment configuration
 
-### Content
-- Render sections conditionally based on the content file
-- Enable or disable pages for blog, work, gallery and about / CV
-- Generate and display social links automatically
-- Set up password protection for URLs
+## Notes
+- CV files are stored in `public/` with safe filenames for direct download
+- Project details are maintained with MDX files under `src/app/work/projects`
+- Blog posts are supported with MDX content under `src/app/blog`
+- Certificates and images are displayed in the gallery and about sections
 
-### Localization
-- A localized, earlier version of Magic Portfolio is available with the next-intl library
-- To use localization, switch to the 'i18n' branch
+## Quick commands
+```bash
+npm install
+npm run dev
+npm run build
+npm run start
+```
 
-## Creators
+---
 
-Lorant One: [Threads](https://www.threads.net/@lorant.one) / [LinkedIn](https://www.linkedin.com/in/lorant-one/)
-
-## Get involved
-
-- Join the Design Engineers Club on [Discord](https://discord.com/invite/5EyAQ4eNdS) and share your project with us!
-- Deployed your docs? Share it on the [Once UI Hub](https://once-ui.com/hub) too! We feature our favorite apps on our landing page.
-
-## License
-
-Distributed under the CC BY-NC 4.0 License.
-- Attribution is required.
-- Commercial usage is not allowed.
-- You can extend the license to [Dopler CC](https://dopler.app/license) by purchasing a [Once UI Pro](https://once-ui.com/pricing) license.
-
-See `LICENSE.txt` for more information.
-
-## Deploy with Vercel
-
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fonce-ui-system%2Fmagic-portfolio&project-name=portfolio&repository-name=portfolio&redirect-url=https%3A%2F%2Fgithub.com%2Fonce-ui-system%2Fmagic-portfolio&demo-title=Magic%20Portfolio&demo-description=Showcase%20your%20designers%20or%20developer%20portfolio&demo-url=https%3A%2F%2Fdemo.magic-portfolio.com&demo-image=%2F%2Fraw.githubusercontent.com%2Fonce-ui-system%2Fmagic-portfolio%2Fmain%2Fpublic%2Fimages%2Fog%2Fhome.jpg)
+This README has been updated to describe the current Usman Awan portfolio repository, local setup, and Netlify deployment instructions.
