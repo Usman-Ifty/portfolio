@@ -1,137 +1,164 @@
+import type { Metadata } from "next";
+import Image from "next/image";
+import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getPosts } from "@/utils/utils";
-import {
-  Meta,
-  Schema,
-  AvatarGroup,
-  Button,
-  Column,
-  Flex,
-  Heading,
-  Media,
-  Text,
-  SmartLink,
-  Row,
-  Avatar,
-  Line,
-} from "@once-ui-system/core";
-import { baseURL, about, person, work, home } from "@/resources";
-import { formatDate } from "@/utils/formatDate";
-import { ScrollToHash, CustomMDX } from "@/components";
-import { Metadata } from "next";
-import { Projects } from "@/components/work/Projects";
+import { FaGithub } from "react-icons/fa6";
+import { HiArrowLeft, HiArrowRight, HiArrowTopRightOnSquare } from "react-icons/hi2";
+import { ProjectVisual } from "@/components/ProjectVisual";
+import { projects } from "@/data/projects";
+import { SITE_URL, person } from "@/data/site";
 
-export async function generateStaticParams(): Promise<{ slug: string }[]> {
-  const posts = getPosts(["src", "app", "work", "projects"]);
-  return posts.map((post) => ({
-    slug: post.slug,
-  }));
+type Props = { params: Promise<{ slug: string }> };
+
+export const dynamicParams = false;
+
+export function generateStaticParams() {
+  return projects.map(({ slug }) => ({ slug }));
 }
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ slug: string | string[] }>;
-}): Promise<Metadata> {
-  const routeParams = await params;
-  const slugPath = Array.isArray(routeParams.slug)
-    ? routeParams.slug.join("/")
-    : routeParams.slug || "";
-
-  const posts = getPosts(["src", "app", "work", "projects"]);
-  let post = posts.find((post) => post.slug === slugPath);
-
-  if (!post) return {};
-
-  return Meta.generate({
-    title: post.metadata.title,
-    description: post.metadata.summary,
-    baseURL: baseURL,
-    image: post.metadata.image || `/api/og/generate?title=${post.metadata.title}`,
-    path: `${work.path}/${post.slug}`,
-  });
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params;
+  const p = projects.find((x) => x.slug === slug);
+  if (!p) return {};
+  const url = `/work/${p.slug}`;
+  return {
+    title: `${p.title} case study`,
+    description: p.summary,
+    alternates: { canonical: url },
+    openGraph: { type: "article", title: p.title, description: p.summary, url, images: ["/opengraph-image"] },
+  };
 }
 
-export default async function Project({
-  params,
-}: {
-  params: Promise<{ slug: string | string[] }>;
-}) {
-  const routeParams = await params;
-  const slugPath = Array.isArray(routeParams.slug)
-    ? routeParams.slug.join("/")
-    : routeParams.slug || "";
+export default async function ProjectPage({ params }: Props) {
+  const { slug } = await params;
+  const index = projects.findIndex((x) => x.slug === slug);
+  const p = projects[index];
+  if (!p) notFound();
+  const next = projects[(index + 1) % projects.length];
 
-  let post = getPosts(["src", "app", "work", "projects"]).find((post) => post.slug === slugPath);
-
-  if (!post) {
-    notFound();
-  }
-
-  const avatars =
-    post.metadata.team?.map((person) => ({
-      src: person.avatar,
-    })) || [];
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "SoftwareSourceCode",
+    name: p.title,
+    description: p.summary,
+    url: `${SITE_URL}/work/${p.slug}`,
+    codeRepository: p.repo[0].url,
+    author: { "@type": "Person", name: person.name },
+  };
 
   return (
-    <Column as="section" maxWidth="m" horizontal="center" gap="l">
-      <Schema
-        as="blogPosting"
-        baseURL={baseURL}
-        path={`${work.path}/${post.slug}`}
-        title={post.metadata.title}
-        description={post.metadata.summary}
-        datePublished={post.metadata.publishedAt}
-        dateModified={post.metadata.publishedAt}
-        image={
-          post.metadata.image || `/api/og/generate?title=${encodeURIComponent(post.metadata.title)}`
-        }
-        author={{
-          name: person.name,
-          url: `${baseURL}${about.path}`,
-          image: `${baseURL}${home.image}`,
-        }}
-      />
-      <Column maxWidth="s" gap="16" horizontal="center" align="center">
-        <SmartLink href="/work">
-          <Text variant="label-strong-m">Projects</Text>
-        </SmartLink>
-        <Text variant="body-default-xs" onBackground="neutral-weak" marginBottom="12">
-          {post.metadata.publishedAt && formatDate(post.metadata.publishedAt)}
-        </Text>
-        <Heading variant="display-strong-m">{post.metadata.title}</Heading>
-      </Column>
-      <Row marginBottom="32" horizontal="center">
-        <Row gap="16" vertical="center">
-          {post.metadata.team && <AvatarGroup reverse avatars={avatars} size="s" />}
-          <Text variant="label-default-m" onBackground="brand-weak">
-            {post.metadata.team?.map((member, idx) => (
-              <span key={idx}>
-                {idx > 0 && (
-                  <Text as="span" onBackground="neutral-weak">
-                    ,{" "}
-                  </Text>
-                )}
-                <SmartLink href={member.linkedIn}>{member.name}</SmartLink>
-              </span>
+    <article className={`case t-${p.track}`}>
+      {/* biome-ignore lint/security/noDangerouslySetInnerHtml: serialised constant data */}
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+
+      <header className="case-hero">
+        <div className="patches" aria-hidden />
+        <div className="wrap">
+          <Link href="/#work" className="back">
+            <HiArrowLeft aria-hidden /> All projects
+          </Link>
+          <p className="kind">{p.kind}</p>
+          <h1>{p.title}</h1>
+          <p className="case-headline">{p.headline}</p>
+          <p className="lead">{p.summary}</p>
+          <div className="actions">
+            {p.live && (
+              <a className="btn primary" href={p.live} target="_blank" rel="noreferrer">
+                Live site <HiArrowTopRightOnSquare aria-hidden />
+              </a>
+            )}
+            {p.repo.map((r) => (
+              <a key={r.url} className="btn" href={r.url} target="_blank" rel="noreferrer">
+                <FaGithub aria-hidden /> {r.label}
+              </a>
             ))}
-          </Text>
-        </Row>
-      </Row>
-      {post.metadata.images.length > 0 && (
-        <Media priority aspectRatio="16 / 9" radius="m" alt="image" src={post.metadata.images[0]} />
-      )}
-      <Column style={{ margin: "auto" }} as="article" maxWidth="xs">
-        <CustomMDX source={post.content} />
-      </Column>
-      <Column fillWidth gap="40" horizontal="center" marginTop="40">
-        <Line maxWidth="40" />
-        <Heading as="h2" variant="heading-strong-xl" marginBottom="24">
-          Related projects
-        </Heading>
-        <Projects exclude={[post.slug]} range={[2]} />
-      </Column>
-      <ScrollToHash />
-    </Column>
+          </div>
+          {p.facts.length > 0 && (
+            <dl className="facts big">
+              {p.facts.map((f) => (
+                <div key={f.label}>
+                  <dt>{f.value}</dt>
+                  <dd>{f.label}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
+        </div>
+      </header>
+
+      <div className="wrap case-body">
+        <figure className="case-visual">
+          <ProjectVisual project={p} priority />
+          {p.shot && <figcaption>{p.shot.caption}</figcaption>}
+          {p.visual === "mae" && <figcaption>Outputs from the trained model, taken from the repository.</figcaption>}
+        </figure>
+
+        <section>
+          <h2>The problem</h2>
+          <p className="problem">{p.problem}</p>
+        </section>
+
+        <section>
+          <h2>How it works</h2>
+          <ol className="flow">
+            {p.flow.map((f) => (
+              <li key={f.title}>
+                <h3>{f.title}</h3>
+                <p>{f.text}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <section>
+          <h2>What was built</h2>
+          <ul className="bullets">
+            {p.built.map((b) => (
+              <li key={b}>{b}</li>
+            ))}
+          </ul>
+        </section>
+
+        <section>
+          <h2>Engineering choices</h2>
+          <ul className="decisions">
+            {p.decisions.map((d) => (
+              <li key={d.title} className="card">
+                <h3>{d.title}</h3>
+                <p>{d.text}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        {p.gallery?.map((g) => (
+          <figure key={g.src} className="case-visual">
+            <Image src={g.src} alt={g.alt} width={g.width} height={g.height} sizes="(max-width: 900px) 100vw, 860px" className="figure-img" />
+            <figcaption>{g.caption}</figcaption>
+          </figure>
+        ))}
+
+        <section>
+          <h2>Result</h2>
+          <p className="problem">{p.result}</p>
+          <ul className="chips" aria-label="Technologies">
+            {p.stack.map((t) => (
+              <li key={t}>{t}</li>
+            ))}
+          </ul>
+        </section>
+
+        <nav className="next" aria-label="More case studies">
+          <Link href={`/work/${next.slug}`}>
+            <span className="muted">Next case study</span>
+            <strong>{next.title}</strong>
+            <HiArrowRight aria-hidden />
+          </Link>
+          <Link href="/#contact" className="btn">
+            Get in touch
+          </Link>
+        </nav>
+      </div>
+    </article>
   );
 }
