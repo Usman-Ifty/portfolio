@@ -31,6 +31,9 @@ export const viewport: Viewport = {
 // Runs before paint so the saved theme does not flash.
 const themeScript = `(function(){var t;try{t=localStorage.getItem("theme")}catch(e){}if(t!=="light"&&t!=="dark"){t=matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"}document.documentElement.dataset.theme=t})()`;
 
+// Netlify adds a comment and a newline to <head>. React would fail to hydrate and reset the saved theme.
+const headCleanupScript = `document.head.childNodes.forEach(function(n){if(n.nodeType===8||(n.nodeType===3&&!n.textContent.trim()))n.remove()})`;
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${geist.variable} ${mono.variable}`} data-theme="dark" data-scroll-behavior="smooth" suppressHydrationWarning>
@@ -39,6 +42,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body>
+        {/* biome-ignore lint/security/noDangerouslySetInnerHtml: constant string, no user input */}
+        <script dangerouslySetInnerHTML={{ __html: headCleanupScript }} />
         <a className="skip" href="#main">
           Skip to content
         </a>
